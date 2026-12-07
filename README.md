@@ -6,7 +6,9 @@ Orbital Watch is a mission-control style dashboard that ingests real public orbi
 
 > Academic project. Not for navigation, flight safety or operational collision avoidance. See [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
 >
-> **Memoria de solución:** [PDF](docs/solution-rationale.pdf) · [HTML](docs/solution-rationale.html) — how every part maps to the brief and why each tool/API was chosen.
+> **Documentation:** [Full rationale](docs/solution-rationale.pdf) · [Short version (2 pages)](docs/short-version.pdf) · [Astronomy & terminology primer](docs/astronomy-primer.pdf) · [Business rules](docs/BUSINESS_RULES.md)
+>
+> The full rationale explains how every part maps to the brief and why each tool/API was chosen. The primer assumes no astronomy background and translates every term used by the app and the APIs.
 
 ![Orbital Watch](docs/screenshot.png)
 
@@ -224,6 +226,15 @@ NASA does **not** provide a live satellite-tracking API (`api.nasa.gov` covers A
 - The Kessler mode is a linearised visualisation, not a fragmentation model.
 - The catalog is a curated sample, not the full ~40 000-object catalog.
 - Closed-tab alerts require the zone to have been scheduled from the browser at least once.
+
+## Documentation
+
+| Document | What it is |
+|---|---|
+| [Full rationale](docs/solution-rationale.pdf) · [HTML](docs/solution-rationale.html) | 21-page technical memory: problem decomposition, traceability, architecture, tool-by-tool decisions, flows, evidence, limits and costs. |
+| [Short version](docs/short-version.pdf) · [HTML](docs/short-version.html) | The same project on 2 pages: four capabilities, the 10 ms constraint, tool table and a 60-second demo script. |
+| [Astronomy & terminology primer](docs/astronomy-primer.pdf) · [HTML](docs/astronomy-primer.html) | No astronomy background needed: orbits, TLE/OMM, passes, conjunctions, space weather, annotated screenshots and a dictionary of API fields. |
+| [Business rules](docs/BUSINESS_RULES.md) | Source of truth: numbered rules, thresholds, data model, API contract and acceptance criteria. |
 
 ## Screens
 
