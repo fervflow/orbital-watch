@@ -18,20 +18,20 @@ enabled = true
 [vars]
 APP_NAME = "Orbital Watch"
 # Optional: shown in the Telegram settings hint, e.g. "OrbitalWatchDemoBot"
-TELEGRAM_BOT_USERNAME = ""
+TELEGRAM_BOT_USERNAME = "OrbitalWatchDemoBot"
 # Comma-separated NORAD ids kept warm in the SOCRATES cache by cron.
 SOCRATES_STARS = "25544,48274,20580,33591,43013,40697"
 
 [[kv_namespaces]]
 binding = "ORBIT"
 # Replace after: wrangler kv namespace create ORBIT
-id = "00000000000000000000000000000000"
+id = "a919ff6f046a4814b8e391e743358139"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "orbital-watch"
 # Replace after: wrangler d1 create orbital-watch
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "70680154-34e6-4ce4-87a8-723b52b08ce2"
 migrations_dir = "migrations"
 
 [triggers]
