@@ -208,6 +208,11 @@ Then, in the browser:
 | `18e3d6a` | 2-page short version; 13-page astronomy/terminology primer |
 | `8c91856` | Primer closing footer style |
 | `9655809` | Handoff docs: `AGENTS.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md` |
+| `1017976` | Status changelog for the handoff commit |
+| `d536f48` | Batched alert scheduling; stale pass alerts replaced on zone change; reset deletes the server watch |
+| `b5d5a95` | Potosí default, quick-location presets, local clock beside UTC |
+| `90783b5` | 10-slide presentation in Bolivian Spanish with speaker notes |
+| `e480bd0` | Deployment/Telegram runbook; docs updated for the new behaviour |
 
 ## 11. For the next agent
 
