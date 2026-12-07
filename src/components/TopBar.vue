@@ -6,7 +6,7 @@ import { useConfig } from '@/composables/useConfig'
 import { useSpaceWeather } from '@/composables/useSpaceWeather'
 import { app, setTab } from '@/composables/useApp'
 import { t, useI18n } from '@/lib/i18n'
-import { formatNumber, formatUtcClock, formatUtcDate } from '@/lib/format'
+import { formatLocalClock, formatLocalOffset, formatLocalTime, formatNumber, formatUtcClock, formatUtcDate } from '@/lib/format'
 import { kpColor } from '@/lib/palette'
 import Button from './ui/Button.vue'
 import Tooltip from './ui/Tooltip.vue'
@@ -29,6 +29,9 @@ const { kpNow } = useSpaceWeather()
 const { telegramReady } = useConfig()
 
 const clock = computed(() => formatUtcClock(now.value))
+const localClock = computed(() => formatLocalClock(now.value))
+const localTime = computed(() => formatLocalTime(now.value))
+const localOffset = computed(() => formatLocalOffset(now.value))
 const date = computed(() => formatUtcDate(now.value, locale.value))
 const tracked = computed(() => catalog.value?.objects.length ?? 0)
 const kp = computed(() => kpNow.value)
@@ -56,14 +59,16 @@ const kp = computed(() => kpNow.value)
       </svg>
       <div class="min-w-0">
         <p class="truncate text-[13px] font-semibold tracking-[0.18em] text-ink">ORBITAL WATCH</p>
-        <p class="mono-tiny hidden truncate sm:block">{{ t('app.kicker') }}</p>
+        <p class="mono-tiny hidden truncate md:block">{{ t('app.kicker') }}</p>
+        <p class="mono-tiny truncate md:hidden">{{ t('common.local') }} {{ localTime }} · {{ localOffset }}</p>
       </div>
     </div>
 
     <div class="mx-auto hidden items-center gap-5 md:flex">
       <div class="text-center">
         <p class="mono-tiny">{{ t('app.clock') }}</p>
-        <p class="data-value text-[15px] leading-tight text-ink">{{ clock }}</p>
+        <p class="data-value text-[15px] leading-tight text-ink">{{ clock }} <span class="mono-tiny">UTC</span></p>
+        <p class="mono-tiny mt-0.5">{{ t('common.local') }} {{ localClock }} · {{ localOffset }}</p>
       </div>
       <span class="h-8 w-px bg-line/80" />
       <div class="text-center">

@@ -53,7 +53,7 @@ export function useNotifier() {
     const run = useDebounceFn(() => {
       if (autoSchedule.value) void syncNow(passes.value)
     }, 1200)
-    watch([passes, chatId, autoSchedule], run)
+    watch([passes, chatId, autoSchedule, () => zone.value.name], run)
   }
   return { status, scheduled, lastSyncAt, error, syncNow: () => syncNow(passes.value) }
 }

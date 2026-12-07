@@ -3,10 +3,10 @@ import type { Zone } from './types'
 export const APP_VERSION = '1.0.0'
 
 export const DEFAULT_ZONE: Zone = {
-  id: 'santa-cruz',
-  name: 'Santa Cruz de la Sierra',
-  lat: -17.7833,
-  lon: -63.1821,
+  id: 'potosi',
+  name: 'Potosí',
+  lat: -19.5836,
+  lon: -65.7531,
   radiusKm: 50,
   minElevation: 10,
 }

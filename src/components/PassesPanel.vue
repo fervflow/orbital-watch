@@ -9,6 +9,7 @@ import { usePasses } from '@/composables/usePasses'
 import { useCatalog } from '@/composables/useCatalog'
 import { t, useI18n } from '@/lib/i18n'
 import { compass, formatDuration, formatNumber, formatUtcDate, formatUtcTime } from '@/lib/format'
+import { ZONE_PRESETS, type ZonePreset } from '@/lib/zones'
 import { GROUP_COLORS } from '@/lib/palette'
 import Badge from './ui/Badge.vue'
 import Button from './ui/Button.vue'
@@ -61,6 +62,14 @@ function updateName(event: Event) {
   zone.value = { ...zone.value, name: value.slice(0, 48) || 'Zone' }
 }
 
+function applyPreset(preset: ZonePreset) {
+  zone.value = { ...zone.value, name: preset.name, lat: preset.lat, lon: preset.lon }
+}
+
+function isPresetActive(preset: ZonePreset): boolean {
+  return Math.abs(zone.value.lat - preset.lat) < 0.01 && Math.abs(zone.value.lon - preset.lon) < 0.01
+}
+
 function jump(pass: (typeof upcoming.value)[number]) {
   selectObject(pass.satId)
   jumpTo(pass.peak)
@@ -77,6 +86,27 @@ function jump(pass: (typeof upcoming.value)[number]) {
             <p class="mt-0.5 text-[10px] leading-snug text-muted">{{ t('passes.subtitle') }}</p>
           </div>
           <Badge tone="accent"><MapPin class="h-2.5 w-2.5" /> {{ formatNumber(zone.radiusKm, 0) }} km</Badge>
+        </div>
+
+        <div>
+          <p class="hud-label mb-1.5">{{ t('passes.presets') }}</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              v-for="preset in ZONE_PRESETS"
+              :key="preset.name"
+              type="button"
+              :title="preset.name"
+              class="truncate rounded-[5px] border px-2 py-1.5 text-left text-[10px] transition-colors"
+              :class="
+                isPresetActive(preset)
+                  ? 'border-accent/50 bg-accent/10 text-accent'
+                  : 'border-line-2/70 text-muted hover:border-line-2 hover:text-ink-dim'
+              "
+              @click="applyPreset(preset)"
+            >
+              {{ preset.name }}
+            </button>
+          </div>
         </div>
 
         <Field :label="t('passes.zoneName')">

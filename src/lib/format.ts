@@ -14,6 +14,27 @@ export function formatUtcTime(date: Date | number | string): string {
   return `${pad2(value.getUTCHours())}:${pad2(value.getUTCMinutes())}`
 }
 
+export function formatLocalClock(date: Date | number): string {
+  const value = typeof date === 'number' ? new Date(date) : date
+  return `${pad2(value.getHours())}:${pad2(value.getMinutes())}:${pad2(value.getSeconds())}`
+}
+
+export function formatLocalTime(date: Date | number | string): string {
+  const value = typeof date === 'number' || typeof date === 'string' ? new Date(date) : date
+  return `${pad2(value.getHours())}:${pad2(value.getMinutes())}`
+}
+
+/** Browser-local offset from UTC, e.g. UTC−4 or UTC+5:30. */
+export function formatLocalOffset(date: Date | number = new Date()): string {
+  const value = typeof date === 'number' ? new Date(date) : date
+  const offset = -value.getTimezoneOffset()
+  const sign = offset >= 0 ? '+' : '−'
+  const absolute = Math.abs(offset)
+  const hours = Math.floor(absolute / 60)
+  const minutes = absolute % 60
+  return minutes === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${pad2(minutes)}`
+}
+
 export function formatUtcDate(date: Date | number | string, locale: Locale): string {
   const value = typeof date === 'number' || typeof date === 'string' ? new Date(date) : date
   return new Intl.DateTimeFormat(locale === 'es' ? 'es-BO' : 'en-GB', {
