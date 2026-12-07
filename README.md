@@ -235,6 +235,9 @@ NASA does **not** provide a live satellite-tracking API (`api.nasa.gov` covers A
 | [Short version](docs/short-version.pdf) · [HTML](docs/short-version.html) | The same project on 2 pages: four capabilities, the 10 ms constraint, tool table and a 60-second demo script. |
 | [Astronomy & terminology primer](docs/astronomy-primer.pdf) · [HTML](docs/astronomy-primer.html) | No astronomy background needed: orbits, TLE/OMM, passes, conjunctions, space weather, annotated screenshots and a dictionary of API fields. |
 | [Business rules](docs/BUSINESS_RULES.md) | Source of truth: numbered rules, thresholds, data model, API contract and acceptance criteria. |
+| [Architecture](docs/ARCHITECTURE.md) | Technical reference: layers, flows, data sources, schema, algorithms, ADRs and failure modes. |
+| [Project status](docs/PROJECT_STATUS.md) | What is done, what is pending, known issues, risk register and the deploy runbook. |
+| [AGENTS.md](AGENTS.md) | Working contract for agents/contributors: invariants, repo map, commands, recipes and known pitfalls. |
 
 ## Screens
 
@@ -243,6 +246,10 @@ NASA does **not** provide a live satellite-tracking API (`api.nasa.gov` covers A
 | ![Mobile](docs/screenshot-mobile.png) | ![Risk](docs/screenshot-risk.png) |
 
 Full requirements, thresholds and acceptance criteria live in [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
+
+## For contributors and agents
+
+Start with [AGENTS.md](AGENTS.md). It is the working contract: non-negotiable invariants (10 ms CPU, planner/notifier split, OMM, CelesTrak cadence), the repo map, commands, change recipes and the pitfalls already hit. Then read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for what is left to do and the deploy runbook.
 
 ## License
 
