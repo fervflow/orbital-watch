@@ -5,6 +5,8 @@
 Orbital Watch is a mission-control style dashboard that ingests real public orbital data, propagates it in your browser, predicts when satellites pass over a geofence, surfaces real close-approach screening and space-weather risk, and delivers Telegram alerts even after you close the tab.
 
 > Academic project. Not for navigation, flight safety or operational collision avoidance. See [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md).
+>
+> **Memoria de solución:** [PDF](docs/solution-rationale.pdf) · [HTML](docs/solution-rationale.html) — how every part maps to the brief and why each tool/API was chosen.
 
 ![Orbital Watch](docs/screenshot.png)
 
@@ -12,7 +14,7 @@ Orbital Watch is a mission-control style dashboard that ingests real public orbi
 
 The hard constraint is Cloudflare Workers' **10 ms of CPU per invocation** on the free plan. Streaming positions from the server would blow it instantly.
 
-So the design is: **ship the orbit, not the positions.** A ~30 KB gzipped payload contains orbital elements for the whole curated catalog. The browser runs SGP4 at interactive rates and derives everything else — ground tracks, footprints, passes, proximity — locally. The server only caches, aggregates and notifies.
+So the design is: **ship the orbit, not the positions.** A ~30 KB gzipped payload contains orbital elements for the whole curated catalog. The browser runs SGP4 at interactive rates and derives everything else — ground tracks, footprints and passes — locally. The server only caches, aggregates and notifies.
 
 ```
 Browser (free)                          Worker (free tier)                 Upstream
@@ -20,7 +22,7 @@ Browser (free)                          Worker (free tier)                 Upstr
 │ globe.gl + custom swarm  │           │ GET /api/catalog       │         │ CelesTrak   │
 │ SGP4 in 2 Web Workers    │◄──30 KB───│  ← KV (6 h refresh)    │◄──6 h────│ GP (OMM)    │
 │ pass planner · footprint │           │ GET /api/conjunctions  │         │             │
-│ live proximity           │◄─cache────│  ← KV per object       │◄─12 h────│ SOCRATES    │
+│ pass planner · footprint │◄─cache────│  ← KV per object       │◄─12 h────│ SOCRATES    │
 └──────────────────────────┘           │ cron */15  notifier    │         │             │
                                        │  → D1 → Telegram       │◄─15 m────│ SWPC Kp/R/S │
                                        └────────────────────────┘         └─────────────┘
@@ -181,7 +183,7 @@ src/
                      RiskPanel, AlertsPanel, SettingsDialog, KesslerPanel, ui/
   composables/       app state, catalog, simulation, worker RPC, passes,
                      notifier, alerts, space weather, conjunctions
-  workers/           orbit.worker.ts (SGP4 tick, passes, proximity, Kessler)
+  workers/           orbit.worker.ts (SGP4 tick, passes, Kessler)
   locales/           es.ts / en.ts
   lib/               api client, i18n, formatting, palette
 migrations/          D1 schema

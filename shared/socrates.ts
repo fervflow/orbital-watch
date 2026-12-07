@@ -2,7 +2,7 @@ import type { Conjunction, ConjunctionReport } from './types'
 
 export const SOCRATES_BASE = 'https://celestrak.org/socrates/table-socrates.php'
 
-export function socratesUrl(catnr: number, max = 25): string {
+export function socratesUrl(catnr: number, max = 100): string {
   return `${SOCRATES_BASE}?CATNR=${catnr},&ORDER=TCA&MAX=${max}`
 }
 
@@ -109,7 +109,17 @@ export function parseSocrates(html: string, catnr: number, now = new Date()): Co
   }
 }
 
+/**
+ * Docked or co-located vehicles (a capsule attached to a station) show up in
+ * SOCRATES as a near-zero range with ~100% probability. They are not a
+ * conjunction risk: flag them separately so the UI never screams "collision".
+ */
+export function isDockedConjunction(rangeKm: number, maxProb: number): boolean {
+  return rangeKm <= 2 && maxProb >= 0.5
+}
+
 export function conjunctionSeverity(rangeKm: number, maxProb: number): 'info' | 'warning' | 'critical' {
+  if (isDockedConjunction(rangeKm, maxProb)) return 'info'
   if (rangeKm <= 0.5 || maxProb >= 0.01) return 'critical'
   if (rangeKm <= 2 || maxProb >= 0.001) return 'warning'
   return 'info'

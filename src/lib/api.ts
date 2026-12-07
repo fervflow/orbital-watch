@@ -60,7 +60,8 @@ export const api = {
   health: () => request<HealthResponse>('/api/health'),
   catalog: () => request<CatalogResponse>('/api/catalog'),
   spaceWeather: () => request<{ weather: SpaceWeather | null }>('/api/spaceweather'),
-  conjunctions: (catnr: number) => request<{ report: ConjunctionReport }>(`/api/conjunctions?catnr=${catnr}`),
+  conjunctions: (catnr: number) =>
+    request<{ report: ConjunctionReport }>(`/api/conjunctions?catnr=${catnr}&v=3`),
   alerts: (limit = 50) => request<{ alerts: AlertRecord[] }>(`/api/alerts?limit=${limit}`),
   saveWatch: (watch: Watch, passes: unknown[]) =>
     request<{ watch: Watch; scheduled: number; evaluated: number }>('/api/watch', {

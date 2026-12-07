@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { conjunctionSeverity, parseSocrates } from '@shared/socrates'
+import { conjunctionSeverity, isDockedConjunction, parseSocrates } from '@shared/socrates'
 
 const HTML = `
 <table class="center outline">
@@ -73,5 +73,13 @@ describe('SOCRATES parsing', () => {
     expect(conjunctionSeverity(0.2, 0)).toBe('critical')
     expect(conjunctionSeverity(1.5, 0)).toBe('warning')
     expect(conjunctionSeverity(4, 0)).toBe('info')
+  })
+
+  it('treats docked or co-located vehicles as informational', () => {
+    expect(isDockedConjunction(0.11, 0.99)).toBe(true)
+    expect(isDockedConjunction(0.62, 1)).toBe(true)
+    expect(conjunctionSeverity(0.11, 0.99)).toBe('info')
+    expect(isDockedConjunction(3.2, 0.000063)).toBe(false)
+    expect(isDockedConjunction(0.4, 0)).toBe(false)
   })
 })

@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
 import { cloudAt, createDebrisCloud, type DebrisCloud } from '@shared/kessler'
-import { createSatrec, distanceKm, maxReachDeg, orbitalPeriodMin, stateAt, type SatRec } from '@shared/orbital'
+import { createSatrec, maxReachDeg, orbitalPeriodMin, stateAt, type SatRec } from '@shared/orbital'
 import { predictPasses } from '@shared/passes'
-import type { Pass, SatObject, SatState, Zone } from '@shared/types'
+import type { Pass, SatObject, Zone } from '@shared/types'
 
 interface Registration {
   object: SatObject
@@ -13,7 +13,6 @@ type Request =
   | { id: number; type: 'init'; objects: SatObject[] }
   | { id: number; type: 'tick'; t: number }
   | { id: number; type: 'passes'; t: number; zone: Zone; horizonHours: number; stepSeconds: number; minElevation: number; includeDebris: boolean }
-  | { id: number; type: 'proximity'; t: number; thresholdKm: number }
   | { id: number; type: 'kesslerInit'; satId: number; t: number; count: number; seed: number }
   | { id: number; type: 'kesslerFrame'; satId: number; elapsed: number }
 
@@ -109,37 +108,6 @@ ctx.addEventListener('message', (event) => {
 
         passes.sort((a, b) => a.rise - b.rise)
         reply(message.id, { passes: passes.slice(0, 90), scanned: candidates.length })
-        return
-      }
-
-      case 'proximity': {
-        const date = new Date(message.t)
-        const states: { entry: Registration; state: SatState }[] = []
-        for (const entry of registry) {
-          if (!entry.rec) continue
-          const state = stateAt(entry.rec, date)
-          if (state) states.push({ entry, state })
-        }
-
-        const pairs: { a: number; b: number; aName: string; bName: string; km: number }[] = []
-        for (let i = 0; i < states.length; i += 1) {
-          const left = states[i] as { entry: Registration; state: SatState }
-          for (let j = i + 1; j < states.length; j += 1) {
-            const right = states[j] as { entry: Registration; state: SatState }
-            const km = distanceKm(left.state.eci, right.state.eci)
-            if (km <= message.thresholdKm) {
-              pairs.push({
-                a: left.entry.object.id,
-                b: right.entry.object.id,
-                aName: left.entry.object.name,
-                bName: right.entry.object.name,
-                km,
-              })
-            }
-          }
-        }
-        pairs.sort((a, b) => a.km - b.km)
-        reply(message.id, { pairs: pairs.slice(0, 20), evaluated: states.length })
         return
       }
 

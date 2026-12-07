@@ -33,6 +33,7 @@ interface GlobeWithCoords extends GlobeInstance {
 }
 
 const props = defineProps<{ positions: Float32Array | null; fps: number }>()
+const isDev = import.meta.env.DEV
 
 const host = ref<HTMLElement | null>(null)
 const globe = shallowRef<GlobeInstance | null>(null)
@@ -666,8 +667,10 @@ watch(
         <div class="flex items-center gap-2 rounded-[6px] border border-line/70 bg-void/60 px-2.5 py-1.5 backdrop-blur">
           <span class="live-dot" />
           <span class="mono-tiny text-ink-dim">{{ app.offsetMinutes === 0 ? t('common.live') : t('common.simulated') }}</span>
-          <span class="h-3 w-px bg-line-2" />
-          <span class="data-value text-[10px] text-accent">{{ formatNumber(props.fps, 0) }} FPS</span>
+          <template v-if="isDev">
+            <span class="h-3 w-px bg-line-2" />
+            <span class="data-value text-[10px] text-accent">{{ formatNumber(props.fps, 0) }} FPS</span>
+          </template>
           <span class="h-3 w-px bg-line-2" />
           <span class="data-value text-[10px] text-ink-dim">{{ catalog?.objects.length ?? 0 }} OBJ</span>
         </div>

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { AlertTriangle, ExternalLink, ShieldCheck } from '@lucide/vue'
 import { compositeSeverity } from '@shared/spaceweather'
+import { isDockedConjunction } from '@shared/socrates'
 import { setTab } from '@/composables/useApp'
 import { useConjunctions } from '@/composables/useConjunctions'
 import { useSpaceWeather } from '@/composables/useSpaceWeather'
@@ -71,8 +72,22 @@ const alerts = computed(() => {
   return showAllAlerts.value ? list : list.slice(0, 3)
 })
 
+const dockedCount = computed(() => {
+  const nowMs = Date.now()
+  return (report.value?.conjunctions ?? []).filter(
+    (conjunction) => Date.parse(conjunction.tca) > nowMs && isDockedConjunction(conjunction.rangeKm, conjunction.maxProb),
+  ).length
+})
+
+const futureConjunctions = computed(() => {
+  const nowMs = Date.now()
+  return (report.value?.conjunctions ?? []).filter(
+    (conjunction) => Date.parse(conjunction.tca) > nowMs && !isDockedConjunction(conjunction.rangeKm, conjunction.maxProb),
+  )
+})
+
 const conjunctions = computed(() => {
-  const list = report.value?.conjunctions ?? []
+  const list = futureConjunctions.value
   return showAllConjunctions.value ? list : list.slice(0, 5)
 })
 
@@ -248,11 +263,18 @@ function probability(value: number): string {
         {{ t('risk.noConjunctions') }}
       </div>
 
+      <div v-else-if="futureConjunctions.length === 0" class="rounded-[6px] border border-line/60 px-3 py-2 text-[10px] text-muted">
+        {{ t('risk.noFutureConjunctions') }}
+      </div>
+
       <template v-else>
         <div class="mb-2 flex items-center justify-between">
           <span class="mono-tiny">{{ t('risk.asOf', { time: report.dataCurrentAsOf ?? '—' }) }}</span>
           <span class="mono-tiny">{{ report.thresholdKm }} km</span>
         </div>
+        <p v-if="dockedCount > 0" class="mb-2 text-[9px] leading-snug text-muted">
+          {{ t('risk.dockedExcluded', { n: dockedCount }) }}
+        </p>
         <ul class="space-y-1.5">
           <li
             v-for="conjunction in conjunctions"
@@ -263,13 +285,24 @@ function probability(value: number): string {
               <span class="truncate text-[10px] text-ink">
                 {{ conjunction.cat1 === selected.id ? conjunction.name2 : conjunction.name1 }}
               </span>
-              <span
-                class="h-1.5 w-1.5 shrink-0 rounded-full"
-                :style="{
-                  background:
-                    conjunction.rangeKm <= 0.5 ? SEVERITY_COLORS.critical : conjunction.rangeKm <= 2 ? SEVERITY_COLORS.warning : SEVERITY_COLORS.info,
-                }"
-              />
+              <span class="flex items-center gap-1.5">
+                <span
+                  v-if="isDockedConjunction(conjunction.rangeKm, conjunction.maxProb)"
+                  class="mono-tiny text-accent"
+                >{{ t('risk.docked') }}</span>
+                <span
+                  class="h-1.5 w-1.5 shrink-0 rounded-full"
+                  :style="{
+                    background: isDockedConjunction(conjunction.rangeKm, conjunction.maxProb)
+                      ? '#38bdf8'
+                      : conjunction.rangeKm <= 0.5
+                        ? SEVERITY_COLORS.critical
+                        : conjunction.rangeKm <= 2
+                          ? SEVERITY_COLORS.warning
+                          : SEVERITY_COLORS.info,
+                  }"
+                />
+              </span>
             </div>
             <div class="mt-1 grid grid-cols-3 gap-1">
               <div>
@@ -288,7 +321,7 @@ function probability(value: number): string {
           </li>
         </ul>
         <button
-          v-if="report.conjunctions.length > 5"
+          v-if="futureConjunctions.length > 5"
           type="button"
           class="mt-2 w-full rounded-[4px] border border-line/60 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted hover:text-accent"
           @click="showAllConjunctions = !showAllConjunctions"

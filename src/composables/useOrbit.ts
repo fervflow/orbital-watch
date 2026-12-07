@@ -1,14 +1,6 @@
 import { ref } from 'vue'
 import type { Pass, SatObject, Zone } from '@shared/types'
 
-export interface ProximityPair {
-  a: number
-  b: number
-  aName: string
-  bName: string
-  km: number
-}
-
 interface Pending {
   resolve: (value: never) => void
   reject: (reason: Error) => void
@@ -25,8 +17,6 @@ interface WorkerMessage {
   buffer?: Float32Array
   passes?: Pass[]
   scanned?: number
-  pairs?: ProximityPair[]
-  evaluated?: number
   frame?: Float32Array
 }
 
@@ -104,9 +94,6 @@ class OrbitClient {
     })
   }
 
-  proximity(t: number, thresholdKm: number): Promise<{ pairs: ProximityPair[]; evaluated: number }> {
-    return this.call({ type: 'proximity', t, thresholdKm })
-  }
 
   kesslerInit(satId: number, t: number, count: number, seed: number): Promise<{ count: number; name: string }> {
     return this.call({ type: 'kesslerInit', satId, t, count, seed })

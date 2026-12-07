@@ -156,6 +156,8 @@ Son dos conceptos distintos y se muestran por separado:
 - Umbral del proveedor: **5 km** en los próximos **7 días**.
 - Orden: TCA ascendente.
 - Severidad de fila: `range ≤ 0.5 km` o `prob ≥ 0.01` → crítica; `range ≤ 2 km` o `prob ≥ 0.001` → advertencia; resto informativa.
+- Pares **atracados o co-locados** (rango ≤ 2 km y probabilidad ≥ 0,5) se clasifican como informativos y se etiquetan como «atraque»: no son riesgo de colisión.
+- Solo se muestran conjunciones con TCA **futura**; las pasadas se descartan.
 - Se muestra siempre la fecha de corte del proveedor (puede tener ~14 h).
 - **No** se presentan como aviso operacional.
 

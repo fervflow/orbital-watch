@@ -5,7 +5,7 @@ import type { Env } from '../env'
 import { fetchText } from './http'
 
 export async function getConjunctions(env: Env, catnr: number): Promise<ConjunctionReport | null> {
-  const key = `soc:${catnr}`
+  const key = `soc:v2:${catnr}`
 
   try {
     const cached = (await env.ORBIT.get(key, 'json')) as ConjunctionReport | null
