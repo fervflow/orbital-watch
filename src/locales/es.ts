@@ -213,6 +213,7 @@ export const es = {
   'globe.orbit': 'Órbita',
   'globe.track': 'Traza',
   'globe.zone': 'Zona',
+  'globe.night': 'Luces nocturnas',
 
   'toast.alert': 'Nueva alerta',
   'toast.telegramLinked': 'Telegram conectado',

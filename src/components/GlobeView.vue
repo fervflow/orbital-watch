@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { Moon, Sun } from '@lucide/vue'
 import Globe, { type GlobeInstance } from 'globe.gl'
 import * as THREE from 'three'
 import { circlePolygon, footprintAngleDeg } from '@shared/geo'
 import { cloudAltitudeBand } from '@shared/kessler'
 import { createSatrec, groundTrack, orbitPath, stateAt } from '@shared/orbital'
 import type { ObjectKind } from '@shared/types'
-import { app, selectObject, zone } from '@/composables/useApp'
+import { app, nightTexture, selectObject, zone } from '@/composables/useApp'
 import { useCatalog } from '@/composables/useCatalog'
 import { orbitRealtime } from '@/composables/useOrbit'
 import { t } from '@/lib/i18n'
 import { GROUP_COLORS } from '@/lib/palette'
 import { formatNumber } from '@/lib/format'
+
+// Two bundled NASA Blue Marble renders: the dim day map and the night-lights
+// map, which reads better for geography. Only the selected one is fetched.
+const TEXTURES = {
+  day: '/textures/earth-dark.jpg',
+  night: '/textures/earth-night.jpg',
+} as const
 
 interface GlobePoint {
   id: number
@@ -520,7 +528,7 @@ onMounted(() => {
   if (!element) return
 
   const instance = new Globe(element, { animateIn: false })
-    .globeImageUrl('/textures/earth-dark.jpg')
+    .globeImageUrl(nightTexture.value ? TEXTURES.night : TEXTURES.day)
     .backgroundColor('rgba(0,0,0,0)')
     .showAtmosphere(true)
     .atmosphereColor('#3fa9ff')
@@ -549,7 +557,9 @@ onMounted(() => {
 
   const material = instance.globeMaterial() as THREE.MeshPhongMaterial
   material.emissive = new THREE.Color('#0a1c2e')
-  material.emissiveIntensity = 0.9
+  // City lights already carry their own glow; dimming the emissive keeps them
+  // from washing out. The day map needs the boost to stay readable.
+  material.emissiveIntensity = nightTexture.value ? 0.35 : 0.9
   material.specular = new THREE.Color('#12314a')
   material.shininess = 9
 
@@ -627,6 +637,17 @@ watch(
 )
 
 watch(
+  () => nightTexture.value,
+  (night) => {
+    const instance = globe.value
+    if (!instance) return
+    instance.globeImageUrl(night ? TEXTURES.night : TEXTURES.day)
+    const material = instance.globeMaterial() as THREE.MeshPhongMaterial
+    material.emissiveIntensity = night ? 0.35 : 0.9
+  },
+)
+
+watch(
   () => [zone.value.lat, zone.value.lon, zone.value.radiusKm, zone.value.name],
   () => {
     updateZoneLayers()
@@ -664,15 +685,30 @@ watch(
 
     <div class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 sm:p-5">
       <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2 rounded-[6px] border border-line/70 bg-void/60 px-2.5 py-1.5 backdrop-blur">
-          <span class="live-dot" />
-          <span class="mono-tiny text-ink-dim">{{ app.offsetMinutes === 0 ? t('common.live') : t('common.simulated') }}</span>
-          <template v-if="isDev">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 rounded-[6px] border border-line/70 bg-void/60 px-2.5 py-1.5 backdrop-blur">
+            <span class="live-dot" />
+            <span class="mono-tiny text-ink-dim">{{ app.offsetMinutes === 0 ? t('common.live') : t('common.simulated') }}</span>
+            <template v-if="isDev">
+              <span class="h-3 w-px bg-line-2" />
+              <span class="data-value text-[10px] text-accent">{{ formatNumber(props.fps, 0) }} FPS</span>
+            </template>
             <span class="h-3 w-px bg-line-2" />
-            <span class="data-value text-[10px] text-accent">{{ formatNumber(props.fps, 0) }} FPS</span>
-          </template>
-          <span class="h-3 w-px bg-line-2" />
-          <span class="data-value text-[10px] text-ink-dim">{{ catalog?.objects.length ?? 0 }} OBJ</span>
+            <span class="data-value text-[10px] text-ink-dim">{{ catalog?.objects.length ?? 0 }} OBJ</span>
+          </div>
+
+          <button
+            type="button"
+            class="pointer-events-auto flex items-center gap-1.5 rounded-[6px] border px-2 py-1.5 backdrop-blur transition-colors"
+            :class="nightTexture
+              ? 'border-accent/50 bg-accent/10 text-accent'
+              : 'border-line/70 bg-void/60 text-ink-dim hover:border-line-2'"
+            @click="nightTexture = !nightTexture"
+          >
+            <Moon v-if="!nightTexture" class="h-3 w-3" />
+            <Sun v-else class="h-3 w-3" />
+            <span class="mono-tiny whitespace-nowrap">{{ t('globe.night') }}</span>
+          </button>
         </div>
 
         <div v-if="selectedPoint" class="max-w-[46%] rounded-[6px] border border-line/70 bg-void/60 px-2.5 py-1.5 text-right backdrop-blur">

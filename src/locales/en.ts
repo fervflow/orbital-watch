@@ -215,6 +215,7 @@ export const en: Record<keyof typeof es, string> = {
   'globe.orbit': 'Orbit',
   'globe.track': 'Ground track',
   'globe.zone': 'Zone',
+  'globe.night': 'Night lights',
 
   'toast.alert': 'New alert',
   'toast.telegramLinked': 'Telegram linked',

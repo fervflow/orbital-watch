@@ -27,6 +27,7 @@ export const zone = useLocalStorage<Zone>('ow:zone', { ...DEFAULT_ZONE })
 export const watchId = useLocalStorage<string>('ow:watch-id', makeWatchId())
 export const chatId = useLocalStorage<string>('ow:chat', '')
 export const autoSchedule = useLocalStorage<boolean>('ow:auto-schedule', true)
+export const nightTexture = useLocalStorage<boolean>('ow:night-texture', false)
 
 export const app = reactive({
   selectedId: null as number | null,
@@ -58,5 +59,5 @@ export function jumpTo(timestamp: number): void {
 }
 
 export function useApp() {
-  return { app, zone, chatId, autoSchedule, watchId }
+  return { app, zone, chatId, autoSchedule, watchId, nightTexture }
 }
