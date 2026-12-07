@@ -513,6 +513,7 @@ are separate resources and must be deleted explicitly. Export anything you need 
 | Send test fails with 503 | `TELEGRAM_BOT_TOKEN` is missing | set the secret and check `/api/health` |
 | No pass alerts in D1 | schedule request failed or zone rejected | check `wrangler tail`; confirm the app reports scheduled alerts; review `POST /api/watch` validation |
 | Alerts exist but are not delivered | no chat linked to the watch, cron not running, or outside the window | link the chat in Settings, check `sent_at`, `wrangler tail` |
+| Group chat linked but nothing arrives; detect lists it anyway (older builds) | the basic group was migrated to a supergroup: same title, new id (`-100…`) | re-detect and pick the chat again — since `fix: detect filters undeliverable chats`, dead chats disappear from the list; verify with Send test |
 | `Worker exceeded CPU limits` | an unusually expensive request | check `wrangler tail`; the free plan allows 10 ms per invocation |
 | KV write limit hit | repeated admin refreshes | the free plan allows 1,000 writes/day; refresh once |
 

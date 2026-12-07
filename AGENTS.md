@@ -209,6 +209,7 @@ curl -X POST -H 'x-admin-token: local-dev-admin' localhost:8787/api/admin/refres
 12. **`_headers` applies only to static assets.** API responses set their own security headers in `worker/lib/http.ts`. Do not add inline scripts (CSP).
 13. **`@lucide/vue` has no `types` field.** `tsconfig.json` maps it to `dist/lucide-vue.d.ts`; don't remove that path mapping.
 14. **D1 free plan allows 50 queries per invocation.** Schedule writes must go through `replaceWatchPassAlerts`: it deletes the watch's pending pass alerts and inserts up to 60 new ones in a single `env.DB.batch()`. Each `.run()` would count as a separate query. `insertAlert` is for single alerts only. See `docs/DEPLOYMENT.md` §"Read this first".
+15. **Telegram group → supergroup migration changes the chat id.** When a basic group becomes a supergroup the title is kept but the id changes from `-548…` to `-100…`; the old id returns `chat not found` forever and alerts silently stay `sent_at IS NULL`. `detectChats` now sends a link message and filters undeliverable chats, so a dead chat cannot be re-linked. If alerts stop arriving, re-detect and re-test from Settings.
 
 ## Definition of done
 
