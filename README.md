@@ -50,7 +50,8 @@ Browser (free)                          Worker (free tier)                 Upstr
 
 - **Live catalog** — 481 curated objects (crewed stations, payloads, navigation, weather, science, GEO, debris), refreshed from CelesTrak every 6 hours (checked hourly) with carry-forward on rate limits.
 - **3D orbital view** — real positions, orbit path, ground track, visible footprint, antimeridian-safe geofence, hover tooltips, click-to-select.
-- **Pass planner** — pick a zone on the globe or type coordinates; get every pass in the next 12 hours with rise/peak/set, max elevation, azimuth and duration. Click a pass to jump the simulation clock to it.
+- **Pass planner** — pick a zone on the globe or type coordinates; get every pass in the next 12 hours with rise/peak/set, max elevation, azimuth and duration. One-click presets cover Potosí (default), Sucre, Oruro, Cochabamba, La Paz and Santa Cruz. Click a pass to jump the simulation clock to it.
+- **UTC and local time** — the mission clock shows UTC plus the browser-local time and its UTC offset, so pass times are easy to relate to local life.
 - **Risk panel** — NOAA Kp gauge and 7-day series, R/S/G scales, SWPC alerts, and **real SOCRATES close-approach screening** (< 5 km / 7 days) for the selected object.
 ![Risk panel](docs/screenshot-risk.png)
 
@@ -61,7 +62,7 @@ Browser (free)                          Worker (free tier)                 Upstr
 
 ## Quick start
 
-Requirements: Node 22.12+ and pnpm 10+.
+Requirements: Node 22.12+ and pnpm 12+.
 
 ```bash
 pnpm install
@@ -90,6 +91,10 @@ Open <http://localhost:5173>. Vite proxies `/api` to `wrangler dev` on `:8787`, 
 
 ## Deploy to Cloudflare (free plan)
 
+> **Full runbook:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) covers the KV/D1 bindings, remote
+> migrations, secrets, Telegram setup, verification commands, troubleshooting and the current
+> free-tier limits. The summary below is only a quick reference.
+
 ```bash
 wrangler login
 
@@ -115,8 +120,8 @@ Then:
 
 ```bash
 pnpm db:migrate          # remote migrations
+pnpm deploy              # first deploy creates the Worker
 wrangler secret put ADMIN_TOKEN
-pnpm deploy
 ```
 
 The free `*.workers.dev` subdomain is enough. No custom domain required.
@@ -129,7 +134,7 @@ The free `*.workers.dev` subdomain is enough. No custom domain required.
 4. Open the deployed app → **Settings → Telegram → Detect chat** (send `/start` to the bot first).
 5. **Send test** to confirm.
 
-Optional fallback for a deployment-wide chat: `wrangler secret put TELEGRAM_CHAT_ID`.
+Optional fallback used for space-weather alerts (`wrangler secret put TELEGRAM_CHAT_ID`). Pass alerts go to the chat linked in Settings, so link it there too.
 
 If the bot is not configured the UI degrades gracefully: alerts still appear in the in-app feed, and the Telegram section explains what is missing.
 
@@ -234,6 +239,8 @@ NASA does **not** provide a live satellite-tracking API (`api.nasa.gov` covers A
 | [Full rationale](docs/solution-rationale.pdf) · [HTML](docs/solution-rationale.html) | 21-page technical memory: problem decomposition, traceability, architecture, tool-by-tool decisions, flows, evidence, limits and costs. |
 | [Short version](docs/short-version.pdf) · [HTML](docs/short-version.html) | The same project on 2 pages: four capabilities, the 10 ms constraint, tool table and a 60-second demo script. |
 | [Astronomy & terminology primer](docs/astronomy-primer.pdf) · [HTML](docs/astronomy-primer.html) | No astronomy background needed: orbits, TLE/OMM, passes, conjunctions, space weather, annotated screenshots and a dictionary of API fields. |
+| [Presentation (10 slides)](docs/orbital-watch-presentacion.pdf) · [PPTX](docs/orbital-watch-presentacion.pptx) | Short academic deck in Bolivian Spanish, with speaker notes: problem, solution, data, architecture, passes, alerts, risk, limits and close. |
+| [Deployment and Telegram setup](docs/DEPLOYMENT.md) | Copy/paste runbook: Cloudflare bindings, remote D1 migrations, secrets, bot setup, verification, troubleshooting and current free-tier limits. |
 | [Business rules](docs/BUSINESS_RULES.md) | Source of truth: numbered rules, thresholds, data model, API contract and acceptance criteria. |
 | [Architecture](docs/ARCHITECTURE.md) | Technical reference: layers, flows, data sources, schema, algorithms, ADRs and failure modes. |
 | [Project status](docs/PROJECT_STATUS.md) | What is done, what is pending, known issues, risk register and the deploy runbook. |

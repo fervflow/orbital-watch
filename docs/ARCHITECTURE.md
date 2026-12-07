@@ -91,6 +91,8 @@ INDEX alerts_created (created_at DESC)
 
 `at` is an ISO-8601 UTC string rounded to the minute for passes. `sent_at` is nullable; `NULL` means "not delivered yet". Dedupe is atomic via `INSERT OR IGNORE`.
 
+Bulk alert writes from `/api/watch` use `replaceWatchPassAlerts`: it deletes the watch's pending pass alerts and inserts the new schedule in one `env.DB.batch()` (one D1 query), which stays under the free plan's 50-queries-per-invocation budget and prevents stale alerts after a zone edit. `insertAlert` is reserved for single alerts such as space weather.
+
 ### Cache API
 
 | Route | TTL |
@@ -180,7 +182,7 @@ Measured: **~3.3 µs per propagation** (Node, dev machine); 481 objects ≈ 1.6 
 2. **Tick:** 180 ms → positions → GPU.
 3. **Selection:** orbit ±50 min, ground track, footprint (main thread).
 4. **Planning:** 12 h / 90 s scan in Worker B, progress messages.
-5. **Schedule:** top 60 future passes → `POST /api/watch` → D1 dedupe.
+5. **Schedule:** top 60 future passes → `POST /api/watch` → D1 dedupe (single batched replacement).
 6. **Delivery:** cron every 15 min; due window −2…+15 min; Telegram; `sent_at`.
 7. **Risk:** SOCRATES (KV/edge) + SWPC (KV/edge).
 8. **Time travel:** offset applied to tick, paths, planner.

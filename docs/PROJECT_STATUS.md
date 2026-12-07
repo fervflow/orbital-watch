@@ -9,16 +9,16 @@ Run `git log -1` for the exact commit. This file is the handoff state; update it
 
 - **Working end-to-end locally.** The SPA, the API, D1/KV and the cron have been exercised against live CelesTrak, SOCRATES and NOAA SWPC data.
 - **Not deployed yet.** `wrangler.toml` still has placeholder KV/D1 ids and no Telegram secret has been set.
-- **Checks green:** `pnpm check`, **19/19 tests**, `pnpm build`, `wrangler deploy --dry-run` (271 KiB / 49 KiB gzip).
+- **Checks green:** `pnpm check`, **20/20 tests**, `pnpm build`, `wrangler deploy --dry-run` (271 KiB / 49 KiB gzip).
 - **One open input from the owner:** they mentioned "small bugs" but did not list them. Ask for the list before deploying; none are recorded here.
-- **Docs:** 21-page full rationale, 2-page short version, 13-page astronomy/terminology primer, plus business rules and architecture.
+- **Docs:** 21-page full rationale, 2-page short version, 13-page astronomy/terminology primer, a 10-slide presentation with speaker notes, plus business rules and architecture.
 
 ## 2. Verification (last run)
 
 | Check | Command | Result |
 |---|---|---|
 | Types (app + Worker) | `pnpm check` | pass |
-| Unit tests | `pnpm test` | 19/19 |
+| Unit tests | `pnpm test` | 20/20 |
 | Production build | `pnpm build` | pass; shell ≈102 KB gzip, globe ≈583 KB gzip |
 | Worker bundle | `wrangler deploy --dry-run` | 271 KiB / 49 KiB gzip |
 | Catalog | live `/api/catalog` | 481 objects, 7 groups |
@@ -43,7 +43,9 @@ Seed: `worker/seed.json`, generated 2026-12-07T00:29:36Z, 481 objects
 - [x] Risk panel: Kp gauge, 7-day series, R/S/G scales, SWPC alerts, SOCRATES conjunctions.
 - [x] SOCRATES docked/co-located classification and future-TCA filtering.
 - [x] Alert scheduling in D1, 15-minute notifier, Telegram delivery, dedupe, in-app feed.
-- [x] Settings: language, Telegram detect/test, auto-schedule, sources, reset.
+- [x] Atomic replacement of a watch's pending pass schedule (`env.DB.batch`), so zone edits/presets do not leave stale alerts and the route stays under the free-tier query budget.
+- [x] Quick-location presets for Bolivian cities (Potosí by default) and a local clock beside the UTC mission clock.
+- [x] Settings: language, Telegram detect/test, auto-schedule, sources, reset (also deletes the server watch and its pending alerts).
 - [x] Kessler scenario (600 fragments, illustrative).
 - [x] ES/EN typed i18n, responsive down to 390 px, CSP/security headers.
 - [x] Seed catalog, migrations, admin refresh, health endpoint, edge caching.
@@ -51,16 +53,20 @@ Seed: `worker/seed.json`, generated 2026-12-07T00:29:36Z, 481 objects
 ### Engineering
 
 - [x] Strict TypeScript for app and Worker; separate tsconfigs.
-- [x] 19 Vitest tests with real ISS elements and HTML/CSV fixtures.
+- [x] 20 Vitest tests covering orbital math, parsers, pass prediction and D1 alert batching.
 - [x] Two-worker isolation for fluid rendering.
 - [x] CelesTrak rate-limit handling (CSV, 6 h, carry-forward, seed).
 - [x] Business rules source of truth (17 rules, FR/NFR, API, thresholds).
 - [x] Full/short/primer documents in HTML and PDF.
+- [x] 10-slide academic presentation in Bolivian Spanish with speaker notes (PPTX, PDF and DeckCraft source).
 - [x] Git history with scoped commits.
 
 ## 4. What is pending
 
 ### P0 — Deploy (blocked on Cloudflare credentials)
+
+> **Full runbook:** [`DEPLOYMENT.md`](DEPLOYMENT.md). It is the maintained copy/paste guide for
+> bindings, migrations, secrets, Telegram and verification.
 
 1. `wrangler login`.
 2. `wrangler kv namespace create ORBIT` → copy the id into `wrangler.toml`.
@@ -118,6 +124,9 @@ Seed: `worker/seed.json`, generated 2026-12-07T00:29:36Z, 481 objects
 
 ## 7. Deploy runbook (copy/paste)
 
+> The maintained, verified runbook is [`DEPLOYMENT.md`](DEPLOYMENT.md). Keep both in sync; that
+> file also documents the current free-tier limits and the `/api/watch` query budget.
+
 ```bash
 # 0. from the repo root, clean tree
 git status
@@ -135,12 +144,15 @@ wrangler d1 create orbital-watch         # → database_id
 # 3. schema
 pnpm db:migrate
 
-# 4. secrets
+# 4. first deploy (creates the Worker and prints the URL)
+pnpm deploy
+
+# 5. secrets
 wrangler secret put ADMIN_TOKEN          # invent a long random value
 wrangler secret put TELEGRAM_BOT_TOKEN   # from @BotFather
 
-# 5. set TELEGRAM_BOT_USERNAME = "YourBot" in wrangler.toml, then:
-pnpm deploy
+# 6. set TELEGRAM_BOT_USERNAME = "YourBot" in wrangler.toml, then:
+wrangler deploy
 ```
 
 Post-deploy verification:
@@ -162,7 +174,7 @@ Then, in the browser:
 
 1. Open the site; the globe shows ~481 objects and the catalog is not marked "DATOS EN CACHÉ" after the refresh.
 2. **Settings → Telegram → Detect chat** (send `/start` to the bot first) → **Send test**.
-3. Set a zone (default Santa Cruz), wait for the pass scan, confirm "N alertas programadas".
+3. Set a zone (default Potosí), wait for the pass scan, confirm "N alertas programadas".
 4. `wrangler tail` while the cron runs; or wait for a scheduled pass and confirm the Telegram message.
 5. `curl "$BASE/api/alerts?limit=5"` shows `sentAt` on delivered rows.
 

@@ -8,6 +8,7 @@
 2. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the system works (flows, data model, algorithms).
 3. [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — what is done, what is pending, deploy runbook.
 4. [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md) — **source of truth** for rules, thresholds and acceptance criteria. If code and rules disagree, the rules win and the code gets fixed.
+5. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — verified runbook for Cloudflare bindings, remote migrations, secrets, Telegram and post-deploy checks.
 
 Long-form context (for humans, not for grepping): `docs/solution-rationale.pdf` (21 pages), `docs/astronomy-primer.pdf` (13 pages, no astronomy background needed), `docs/short-version.pdf` (2 pages).
 
@@ -43,11 +44,13 @@ These are not preferences; breaking them breaks the product or the budget.
 ├── README.md                     public overview + quick start
 ├── docs/
 │   ├── BUSINESS_RULES.md         source of truth (rules, thresholds, API, acceptance)
+│   ├── DEPLOYMENT.md             Cloudflare + Telegram runbook, limits, troubleshooting
 │   ├── ARCHITECTURE.md           technical reference (flows, schema, algorithms)
 │   ├── PROJECT_STATUS.md         status, pending work, deploy runbook
 │   ├── solution-rationale.*      full 21-page memory (HTML source + PDF)
 │   ├── short-version.*           2-page summary (HTML + PDF)
 │   ├── astronomy-primer.*        13-page concepts/terminology guide (HTML + PDF)
+│   ├── orbital-watch-presentacion.*  10-slide academic deck (PPTX, PDF, DeckCraft)
 │   └── screenshot*.png           evidence used by the docs
 ├── shared/                       isomorphic domain code (browser + Worker)
 │   ├── types.ts                  all domain types
@@ -121,7 +124,7 @@ These are not preferences; breaking them breaks the product or the budget.
 | `pnpm dev:web` / `pnpm dev:worker` | One side only |
 | `pnpm seed` | Rebuild `worker/seed.json` from live CelesTrak (respect the 2 h cadence) |
 | `pnpm check` | `vue-tsc` (app) + `tsc` (Worker) |
-| `pnpm test` | 19 Vitest tests |
+| `pnpm test` | 20 Vitest tests |
 | `pnpm build` | `check` + production bundle into `dist/` |
 | `pnpm db:migrate:local` | Apply migrations to local D1 |
 | `pnpm db:migrate` | Apply migrations to remote D1 (needs IDs) |
@@ -138,7 +141,7 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-`.dev.vars` is gitignored. The local copy currently has `ADMIN_TOKEN=local-dev-admin`; do not commit it.
+`.dev.vars` is gitignored. The local copy currently has `ADMIN_TOKEN=local-dev-admin`; do not commit it. Full cloud setup: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 Trigger the cron locally:
 
@@ -177,7 +180,7 @@ curl -X POST -H 'x-admin-token: local-dev-admin' localhost:8787/api/admin/refres
 | Change SOCRATES classification | `shared/socrates.ts`, `src/components/RiskPanel.vue`, test in `tests/socrates.test.ts` |
 | Change the globe look | `src/components/GlobeView.vue` + `src/styles/main.css` tokens |
 | Change copy | `src/locales/es.ts` **and** `en.ts` |
-| Change deploy config | `wrangler.toml`, `public/_headers`, `README.md` |
+| Change deploy config | `wrangler.toml`, `public/_headers`, `README.md`, `docs/DEPLOYMENT.md` |
 
 ## Conventions
 
@@ -205,13 +208,14 @@ curl -X POST -H 'x-admin-token: local-dev-admin' localhost:8787/api/admin/refres
 11. **The seed is served as `stale: true` when KV is empty.** By design. Run the admin refresh or wait for the hourly cron.
 12. **`_headers` applies only to static assets.** API responses set their own security headers in `worker/lib/http.ts`. Do not add inline scripts (CSP).
 13. **`@lucide/vue` has no `types` field.** `tsconfig.json` maps it to `dist/lucide-vue.d.ts`; don't remove that path mapping.
+14. **D1 free plan allows 50 queries per invocation.** Schedule writes must go through `replaceWatchPassAlerts`: it deletes the watch's pending pass alerts and inserts up to 60 new ones in a single `env.DB.batch()`. Each `.run()` would count as a separate query. `insertAlert` is for single alerts only. See `docs/DEPLOYMENT.md` §"Read this first".
 
 ## Definition of done
 
 Before handing off:
 
 - [ ] `pnpm check` passes.
-- [ ] `pnpm test` passes (19/19 at the time of writing).
+- [ ] `pnpm test` passes (20/20 at the time of writing).
 - [ ] `pnpm build` passes.
 - [ ] `npx wrangler deploy --dry-run --outdir /tmp/ow` passes.
 - [ ] If the UI changed: both locales updated and checked at 390 px + 1440 px.

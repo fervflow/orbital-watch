@@ -116,7 +116,7 @@ El servidor **no** calcula posiciones para el render. Entrega elementos orbitale
 - Se descartan objetos cuya latitud máxima alcanzable no llega a la zona.
 - Máximo devuelto: **90 pasadas**, ordenadas por hora de culminación.
 
-*Criterio:* para la zona por defecto (Santa Cruz, 50 km, 10°) aparecen pasadas en las próximas 12 h y todas tienen `rise < peak < set`.
+*Criterio:* para la zona por defecto (Potosí, 50 km, 10°) aparecen pasadas en las próximas 12 h y todas tienen `rise < peak < set`.
 
 ### BR-06 · «Visible» vs «sobre la zona»
 Son dos conceptos distintos y se muestran por separado:
@@ -131,6 +131,7 @@ Son dos conceptos distintos y se muestran por separado:
 - Solo eventos entre `ahora − 5 min` y `ahora + 7 días`.
 - La clave de deduplicación es `(kind, sat_id, watch_id, at)` con `at` redondeado al minuto; reenviar la misma programación no duplica alertas.
 - Cada navegador tiene un `watch id` aleatorio persistido en `localStorage`; nunca se usa un id global compartido.
+- Al cambiar la zona (o elegir un atajo de ciudad), se reemplaza la programación pendiente de ese `watch`: se eliminan las alertas de pasada aún no enviadas de la zona anterior y se insertan las nuevas en un solo batch de D1.
 
 ### BR-09 · Notificador
 - Cron cada **15 min** (`*/15 * * * *`).
@@ -180,7 +181,7 @@ Son dos conceptos distintos y se muestran por separado:
 ### BR-16 · Privacidad
 - Sin cuentas ni cookies de seguimiento.
 - Solo se almacena: zona, idioma, chat de Telegram y programación de alertas.
-- «Restablecer datos locales» borra todas las claves `ow:*`.
+- «Restablecer datos locales» borra todas las claves `ow:*` y elimina el `watch` del servidor junto con sus alertas pendientes.
 
 ### BR-17 · Descargo de responsabilidad
 La aplicación es educativa. Las órbitas dependen de la edad de los elementos; la precisión se degrada con el tiempo. No debe usarse para navegación, operaciones espaciales ni decisiones de seguridad.
@@ -190,11 +191,11 @@ La aplicación es educativa. Las órbitas dependen de la edad de los elementos; 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
 | FR-01 | Ver catálogo con búsqueda y filtros | Buscar «ISS» devuelve ISS (ZARYA) y resalta la fila |
-| FR-02 | Globo 3D en vivo | Los puntos se mueven; el HUD muestra hora UTC y FPS |
+| FR-02 | Globo 3D en vivo | Los puntos se mueven; el HUD muestra hora UTC, hora local con desfase y FPS |
 | FR-03 | Selección de objeto | Clic en el globo o en la lista abre la telemetría |
 | FR-04 | Órbita y traza | Al seleccionar se dibujan órbita, traza terrestre y huella |
 | FR-05 | Telemetría | Altitud, velocidad, período, inclinación, excentricidad, edad TLE |
-| FR-06 | Zona editable | Lat/lon/radio/elevación y «elegir en el globo» |
+| FR-06 | Zona editable | Lat/lon/radio/elevación, atajos de ciudad y «elegir en el globo» |
 | FR-07 | Planificador | Lista de pasadas con hora, elevación, azimut y duración |
 | FR-08 | Salto temporal | Clic en una pasada lleva el reloj a su culminación |
 | FR-09 | Línea de tiempo | Rango −1 h…+12 h; «volver a vivo» |
@@ -214,7 +215,7 @@ La aplicación es educativa. Las órbitas dependen de la edad de los elementos; 
 | NFR-02 | CPU por invocación | < 10 ms (free tier) |
 | NFR-03 | Cron | ≤ 5 triggers; usamos 2 |
 | NFR-04 | KV | ≤ 100 000 lecturas/día; ≤ 1 000 escrituras/día |
-| NFR-05 | D1 | ≤ 5 M filas leídas/día; ≤ 100 000 escritas/día |
+| NFR-05 | D1 | ≤ 5 M filas leídas/día; ≤ 100 000 escritas/día; ≤ 50 consultas por invocación (free tier) |
 | NFR-06 | Primera carga útil | shell < 150 KB gzip; globo diferido |
 | NFR-07 | Interacción | 60 fps con GPU; degradación elegante sin WebGL |
 | NFR-08 | Accesibilidad | foco visible, roles ARIA en diálogos/switch, contraste AA en texto principal |
@@ -293,7 +294,7 @@ Errores: `{ error, detail? }` con códigos 400/401/404/405/429/500/502/503.
 1. `pnpm dev` abre la app; el globo muestra ≥ 350 objetos moviéndose.
 2. Buscar «ISS», seleccionarla; la telemetría muestra ~420 km y ~7.66 km/s.
 3. La órbita, la traza y la huella se dibujan.
-4. En Pasadas, la zona Santa Cruz produce una lista ordenada por culminación.
+4. En Pasadas, la zona Potosí produce una lista ordenada por culminación; los atajos de ciudad cambian la zona sin escribir coordenadas.
 5. Clic en una pasada: el reloj salta y el globo enfoca al satélite.
 6. En Riesgo, Kp y escalas se muestran; ISS tiene al menos una conjunción SOCRATES.
 7. Con Telegram configurado, «Enviar prueba» llega al móvil.
