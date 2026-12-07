@@ -7,8 +7,8 @@ import {
   countWatches,
   deleteWatch,
   findWatch,
-  insertAlert,
   listAlerts,
+  replaceWatchPassAlerts,
   upsertWatch,
 } from './lib/db'
 import { edgeCache, errorResponse, jsonResponse, readJson } from './lib/http'
@@ -137,11 +137,8 @@ async function handleApi(request: Request, url: URL, env: Env, ctx: ExecutionCon
 
     await upsertWatch(env, watch)
     const passes = sanitizePasses(body?.passes)
-    let scheduledCount = 0
-    for (const pass of passes) {
-      if (await insertAlert(env, passAlert(pass, watch))) scheduledCount += 1
-    }
-    return jsonResponse({ watch, scheduled: scheduledCount, evaluated: passes.length })
+    const scheduled = await replaceWatchPassAlerts(env, watch.id, passes.map((pass) => passAlert(pass, watch)))
+    return jsonResponse({ watch, scheduled, evaluated: passes.length })
   }
 
   const watchMatch = pathname.match(/^\/api\/watch\/([A-Za-z0-9_-]{4,64})$/)

@@ -57,28 +57,50 @@ export function toWatch(row: WatchRow): Watch {
   }
 }
 
-export async function insertAlert(env: Env, alert: AlertRecord): Promise<boolean> {
-  const result = await env.DB.prepare(
+function alertStatement(env: Env, alert: AlertRecord): D1PreparedStatement {
+  return env.DB.prepare(
     `INSERT OR IGNORE INTO alerts
       (id, kind, severity, title, body, sat_id, sat_name, watch_id, watch_name, at, created_at, sent_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(
+    alert.id,
+    alert.kind,
+    alert.severity,
+    alert.title,
+    alert.body,
+    alert.satId,
+    alert.satName,
+    alert.watchId,
+    alert.watchName,
+    alert.at,
+    alert.createdAt,
+    alert.sentAt,
   )
-    .bind(
-      alert.id,
-      alert.kind,
-      alert.severity,
-      alert.title,
-      alert.body,
-      alert.satId,
-      alert.satName,
-      alert.watchId,
-      alert.watchName,
-      alert.at,
-      alert.createdAt,
-      alert.sentAt,
-    )
-    .run()
+}
+
+export async function insertAlert(env: Env, alert: AlertRecord): Promise<boolean> {
+  const result = await alertStatement(env, alert).run()
   return (result.meta.changes ?? 0) > 0
+}
+
+/**
+ * Replaces a watch's pending pass schedule in one D1 batch. The delete matters
+ * when the operator edits the zone or clicks a city preset: alerts queued for
+ * the previous coordinates must not fire for the new one.
+ */
+export async function replaceWatchPassAlerts(
+  env: Env,
+  watchId: string,
+  alerts: AlertRecord[],
+): Promise<number> {
+  const statements = [
+    env.DB.prepare(`DELETE FROM alerts WHERE watch_id = ? AND kind = 'pass' AND sent_at IS NULL`).bind(watchId),
+    ...alerts.map((alert) => alertStatement(env, alert)),
+  ]
+  const results = await env.DB.batch(statements)
+  return results
+    .slice(1)
+    .reduce((count, result) => count + ((result.meta.changes ?? 0) > 0 ? 1 : 0), 0)
 }
 
 export async function listAlerts(env: Env, limit = 50): Promise<AlertRecord[]> {

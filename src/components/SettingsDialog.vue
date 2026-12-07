@@ -5,7 +5,7 @@ import { api } from '@/lib/api'
 import type { TelegramChat } from '@shared/types'
 import { useConfig } from '@/composables/useConfig'
 import { useToasts } from '@/composables/useToasts'
-import { app, autoSchedule, chatId } from '@/composables/useApp'
+import { app, autoSchedule, chatId, watchId } from '@/composables/useApp'
 import { t, useI18n, type MessageKey } from '@/lib/i18n'
 import Badge from './ui/Badge.vue'
 import Button from './ui/Button.vue'
@@ -63,7 +63,13 @@ async function test() {
   }
 }
 
-function resetLocal() {
+async function resetLocal() {
+  try {
+    // Remove the server-side watch so pending alerts stop after a local reset.
+    await api.deleteWatch(watchId.value)
+  } catch {
+    // Offline or already deleted: clearing local state is still correct.
+  }
   const keys = Object.keys(localStorage).filter((key) => key.startsWith('ow:'))
   for (const key of keys) localStorage.removeItem(key)
   window.location.reload()
