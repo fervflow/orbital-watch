@@ -195,7 +195,7 @@ Then, in the browser:
 | `aeb221c` | Solution rationale (21-page PDF/HTML); docked-conjunction fix; production FPS hidden; dead proximity RPC removed |
 | `18e3d6a` | 2-page short version; 13-page astronomy/terminology primer |
 | `8c91856` | Primer closing footer style |
-| *(next)* | Handoff docs: `AGENTS.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md` |
+| `9655809` | Handoff docs: `AGENTS.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md` |
 
 ## 11. For the next agent
 
