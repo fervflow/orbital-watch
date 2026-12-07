@@ -1,0 +1,43 @@
+name = "orbital-watch"
+main = "worker/index.ts"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+# Static SPA + API in a single Worker.
+# /api/* always reaches the Worker; everything else is served from ./dist with
+# index.html fallback for client-side routes.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true
+
+[vars]
+APP_NAME = "Orbital Watch"
+# Optional: shown in the Telegram settings hint, e.g. "OrbitalWatchDemoBot"
+TELEGRAM_BOT_USERNAME = ""
+# Comma-separated NORAD ids kept warm in the SOCRATES cache by cron.
+SOCRATES_STARS = "25544,48274,20580,33591,43013,40697"
+
+[[kv_namespaces]]
+binding = "ORBIT"
+# Replace after: wrangler kv namespace create ORBIT
+id = "00000000000000000000000000000000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "orbital-watch"
+# Replace after: wrangler d1 create orbital-watch
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/15 * * * *", "17 * * * *"]
+
+# Local-only defaults. Production secrets:
+#   wrangler secret put TELEGRAM_BOT_TOKEN
+#   wrangler secret put ADMIN_TOKEN
+#   wrangler secret put TELEGRAM_CHAT_ID   (optional global fallback)
