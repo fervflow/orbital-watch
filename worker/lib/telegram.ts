@@ -67,7 +67,18 @@ export async function detectChats(env: Env): Promise<TelegramChat[]> {
         username: chat.username ?? null,
       })
     }
-    return [...chats.values()].slice(-10)
+
+    // A chat that messaged the bot can still be dead: a basic group migrated to
+    // a supergroup keeps its title but changes its id, so sendMessage returns
+    // "chat not found" forever. Verify deliverability so the user cannot link a
+    // chat that would silently never receive alerts.
+    const deliverable: TelegramChat[] = []
+    for (const chat of [...chats.values()].slice(-10)) {
+      if (await sendTelegram(env, chat.id, '✅ <b>Orbital Watch</b> linked to this chat.')) {
+        deliverable.push(chat)
+      }
+    }
+    return deliverable
   } catch {
     return []
   }
