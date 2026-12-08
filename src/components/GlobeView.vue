@@ -559,7 +559,7 @@ onMounted(() => {
   material.emissive = new THREE.Color('#0a1c2e')
   // City lights already carry their own glow; dimming the emissive keeps them
   // from washing out. The day map needs the boost to stay readable.
-  material.emissiveIntensity = nightTexture.value ? 0.35 : 0.9
+  material.emissiveIntensity = nightTexture.value ? 0.5 : 0.9
   material.specular = new THREE.Color('#12314a')
   material.shininess = 9
 
@@ -643,7 +643,7 @@ watch(
     if (!instance) return
     instance.globeImageUrl(night ? TEXTURES.night : TEXTURES.day)
     const material = instance.globeMaterial() as THREE.MeshPhongMaterial
-    material.emissiveIntensity = night ? 0.35 : 0.9
+    material.emissiveIntensity = night ? 0.5 : 0.9
   },
 )
 
@@ -699,6 +699,9 @@ watch(
 
           <button
             type="button"
+            role="switch"
+            :aria-checked="nightTexture"
+            :title="t(nightTexture ? 'globe.day' : 'globe.night')"
             class="pointer-events-auto flex items-center gap-1.5 rounded-[6px] border px-2 py-1.5 backdrop-blur transition-colors"
             :class="nightTexture
               ? 'border-accent/50 bg-accent/10 text-accent'
@@ -707,7 +710,7 @@ watch(
           >
             <Moon v-if="!nightTexture" class="h-3 w-3" />
             <Sun v-else class="h-3 w-3" />
-            <span class="mono-tiny whitespace-nowrap">{{ t('globe.night') }}</span>
+            <span class="mono-tiny whitespace-nowrap">{{ t(nightTexture ? 'globe.day' : 'globe.night') }}</span>
           </button>
         </div>
 

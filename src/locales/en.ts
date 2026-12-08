@@ -167,7 +167,14 @@ export const en: Record<keyof typeof es, string> = {
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
+  'settings.globe': 'Globe',
+  'settings.nightTexture': 'Night texture',
+  'settings.nightTextureHint': 'Shows city lights. The day texture is easier to read against the orbit.',
   'settings.telegram': 'Telegram alerts',
+  'settings.paused': 'Paused',
+  'settings.notificationsPausedHint': 'The server has paused automatic sends (TELEGRAM_NOTIFICATIONS_ENABLED=false). The in-app feed keeps working.',
+  'settings.pauseAlerts': 'Pause alerts',
+  'settings.pauseAlertsHint': 'Deletes this browser’s pending alerts and stops scheduling new ones. The risk panel keeps working.',
   'settings.telegramHelp': 'Open the bot, press Start and detect the chat. The notifier keeps working after you close this tab.',
   'settings.bot': 'Bot',
   'settings.detect': 'Detect chat',
@@ -216,6 +223,7 @@ export const en: Record<keyof typeof es, string> = {
   'globe.track': 'Ground track',
   'globe.zone': 'Zone',
   'globe.night': 'Night lights',
+  'globe.day': 'Day texture',
 
   'toast.alert': 'New alert',
   'toast.telegramLinked': 'Telegram linked',

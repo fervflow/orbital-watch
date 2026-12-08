@@ -165,7 +165,14 @@ export const es = {
 
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
+  'settings.globe': 'Globo',
+  'settings.nightTexture': 'Textura nocturna',
+  'settings.nightTextureHint': 'Muestra las luces de las ciudades. La textura diurna es más clara para leer la órbita.',
   'settings.telegram': 'Alertas por Telegram',
+  'settings.paused': 'Pausado',
+  'settings.notificationsPausedHint': 'El servidor tiene pausados los envíos automáticos (TELEGRAM_NOTIFICATIONS_ENABLED=false). El feed de la app sigue activo.',
+  'settings.pauseAlerts': 'Pausar alertas',
+  'settings.pauseAlertsHint': 'Elimina las alertas pendientes de este navegador y deja de programar nuevas. El panel de riesgo sigue disponible.',
   'settings.telegramHelp': 'Abre el bot, pulsa Start y detecta el chat. El notificador funciona aunque cierres esta pestaña.',
   'settings.bot': 'Bot',
   'settings.detect': 'Detectar chat',
@@ -214,6 +221,7 @@ export const es = {
   'globe.track': 'Traza',
   'globe.zone': 'Zona',
   'globe.night': 'Luces nocturnas',
+  'globe.day': 'Textura diurna',
 
   'toast.alert': 'Nueva alerta',
   'toast.telegramLinked': 'Telegram conectado',

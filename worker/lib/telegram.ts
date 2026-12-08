@@ -18,6 +18,11 @@ export function telegramConfigured(env: Env): boolean {
   return Boolean(env.TELEGRAM_BOT_TOKEN)
 }
 
+/** Deploy-wide switch for automatic cron messages; manual test/detect still work. */
+export function telegramNotificationsEnabled(env: Env): boolean {
+  return env.TELEGRAM_NOTIFICATIONS_ENABLED !== 'false'
+}
+
 function apiUrl(env: Env, method: string): string {
   return `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`
 }

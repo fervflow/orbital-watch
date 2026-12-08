@@ -5,7 +5,7 @@ import { api } from '@/lib/api'
 import type { TelegramChat } from '@shared/types'
 import { useConfig } from '@/composables/useConfig'
 import { useToasts } from '@/composables/useToasts'
-import { app, autoSchedule, chatId, watchId } from '@/composables/useApp'
+import { alertsPaused, app, autoSchedule, chatId, nightTexture, watchId } from '@/composables/useApp'
 import { t, useI18n, type MessageKey } from '@/lib/i18n'
 import Badge from './ui/Badge.vue'
 import Button from './ui/Button.vue'
@@ -21,7 +21,7 @@ const open = computed({
 })
 
 const { locale, setLocale, t: translate } = useI18n()
-const { config, telegramReady, botUsername } = useConfig()
+const { config, telegramReady, notificationsEnabled, botUsername } = useConfig()
 const { pushToast } = useToasts()
 
 const detecting = ref(false)
@@ -115,13 +115,29 @@ const sources = computed<[string, string][]>(() =>
       </section>
 
       <section>
+        <p class="hud-label mb-2">{{ t('settings.globe') }}</p>
+        <div class="rounded-[6px] border border-line/70 bg-void/40 p-3">
+          <Switch
+            v-model="nightTexture"
+            :label="t('settings.nightTexture')"
+            :description="t('settings.nightTextureHint')"
+          />
+        </div>
+      </section>
+
+      <section>
         <div class="mb-2 flex items-center justify-between">
           <p class="hud-label">{{ t('settings.telegram') }}</p>
-          <Badge :tone="telegramReady ? 'ok' : 'warn'">{{ telegramReady ? t('common.enabled') : t('common.disabled') }}</Badge>
+          <Badge :tone="!telegramReady || !notificationsEnabled ? 'warn' : 'ok'">
+            {{ !telegramReady ? t('common.disabled') : notificationsEnabled ? t('common.enabled') : t('settings.paused') }}
+          </Badge>
         </div>
 
         <div v-if="!config?.telegram.configured" class="rounded-[6px] border border-warn/30 bg-warn/[0.06] px-3 py-2.5 text-[10px] leading-snug text-warn">
           {{ t('settings.notConfigured') }}
+        </div>
+        <div v-else-if="!notificationsEnabled" class="mt-2 rounded-[6px] border border-warn/30 bg-warn/[0.06] px-3 py-2.5 text-[10px] leading-snug text-warn">
+          {{ t('settings.notificationsPausedHint') }}
         </div>
 
         <template v-else>
@@ -178,6 +194,14 @@ const sources = computed<[string, string][]>(() =>
             v-model="autoSchedule"
             :label="t('settings.autoSchedule')"
             :description="t('settings.autoScheduleHint')"
+          />
+        </div>
+
+        <div class="mt-3 rounded-[6px] border border-line/70 bg-void/40 p-3">
+          <Switch
+            v-model="alertsPaused"
+            :label="t('settings.pauseAlerts')"
+            :description="t('settings.pauseAlertsHint')"
           />
         </div>
 

@@ -38,7 +38,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export interface AppConfig {
   appName: string
   version: string
-  telegram: { configured: boolean; botUsername: string | null }
+  telegram: { configured: boolean; notificationsEnabled: boolean; botUsername: string | null }
   defaults: { zone: import('@shared/types').Zone }
   sources: Record<string, string>
   limits: { maxWatches: number; scheduledPasses: number }
@@ -49,6 +49,7 @@ export interface HealthResponse {
   version: string
   dbOk: boolean
   telegramConfigured: boolean
+  telegramNotificationsEnabled: boolean
   catalogObjects: number
   catalogGeneratedAt: string
   catalogStale: boolean

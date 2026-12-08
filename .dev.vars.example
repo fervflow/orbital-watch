@@ -2,3 +2,5 @@
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 ADMIN_TOKEN=local-dev-admin
+# Optional: set to false to pause automatic Telegram alerts locally.
+TELEGRAM_NOTIFICATIONS_ENABLED=true

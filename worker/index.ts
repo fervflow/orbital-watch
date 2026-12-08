@@ -14,7 +14,7 @@ import {
 import { edgeCache, errorResponse, jsonResponse, readJson } from './lib/http'
 import { getConjunctions } from './lib/socrates'
 import { getSpaceWeather } from './lib/spaceweather'
-import { detectChats, sendTelegram, telegramConfigured } from './lib/telegram'
+import { detectChats, sendTelegram, telegramConfigured, telegramNotificationsEnabled } from './lib/telegram'
 import { asChatId, passAlert, sanitizePasses, sanitizeWatch } from './lib/validate'
 
 const API_PREFIX = '/api/'
@@ -61,6 +61,7 @@ async function handleApi(request: Request, url: URL, env: Env, ctx: ExecutionCon
       version: APP_VERSION,
       dbOk,
       telegramConfigured: telegramConfigured(env),
+      telegramNotificationsEnabled: telegramNotificationsEnabled(env),
       catalogObjects: catalog.objects.length,
       catalogGeneratedAt: catalog.generatedAt,
       catalogStale: stale,
@@ -76,6 +77,7 @@ async function handleApi(request: Request, url: URL, env: Env, ctx: ExecutionCon
         version: APP_VERSION,
         telegram: {
           configured: telegramConfigured(env),
+          notificationsEnabled: telegramNotificationsEnabled(env),
           botUsername: env.TELEGRAM_BOT_USERNAME || null,
         },
         defaults: { zone: DEFAULT_ZONE },

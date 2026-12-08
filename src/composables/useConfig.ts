@@ -23,6 +23,7 @@ export function useConfig() {
     config,
     error,
     telegramReady: computed(() => config.value?.telegram.configured ?? false),
+    notificationsEnabled: computed(() => config.value?.telegram.notificationsEnabled ?? true),
     botUsername: computed(() => config.value?.telegram.botUsername ?? null),
     refresh: load,
   }

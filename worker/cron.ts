@@ -6,7 +6,7 @@ import { dueAlerts, insertAlert, listWatches, markSent } from './lib/db'
 import { escapeHtml } from './lib/http'
 import { getConjunctions } from './lib/socrates'
 import { getSpaceWeather } from './lib/spaceweather'
-import { sendTelegram, telegramConfigured } from './lib/telegram'
+import { sendTelegram, telegramConfigured, telegramNotificationsEnabled } from './lib/telegram'
 import { stormAlert } from './lib/validate'
 
 export async function scheduled(controller: ScheduledController, env: Env): Promise<void> {
@@ -38,6 +38,7 @@ function messageFor(alert: AlertRecord, now: Date): string {
 async function tick(controller: ScheduledController, env: Env): Promise<void> {
   const now = new Date(controller.scheduledTime || Date.now())
   const weather = await getSpaceWeather(env)
+  const notifications = telegramNotificationsEnabled(env) && telegramConfigured(env)
   const watches = await listWatches(env, MAX_WATCHES)
   const chatByWatch = new Map(watches.filter((watch) => watch.chatId).map((watch) => [watch.id, watch.chatId as string]))
 
@@ -45,7 +46,7 @@ async function tick(controller: ScheduledController, env: Env): Promise<void> {
     const alert = stormAlert(weather.scales, now)
     if (alert) {
       const inserted = await insertAlert(env, alert)
-      if (inserted && telegramConfigured(env)) {
+      if (inserted && notifications) {
         const targets = new Set(chatByWatch.values())
         if (env.TELEGRAM_CHAT_ID) targets.add(env.TELEGRAM_CHAT_ID)
         const text = messageFor(alert, now)
@@ -58,19 +59,21 @@ async function tick(controller: ScheduledController, env: Env): Promise<void> {
     }
   }
 
-  const due = await dueAlerts(env, now, ALERT_LOOKAHEAD_MINUTES)
-  const sent: string[] = []
-  for (const alert of due) {
-    const chatId = alert.watchId ? chatByWatch.get(alert.watchId) ?? null : env.TELEGRAM_CHAT_ID ?? null
-    if (chatId && telegramConfigured(env)) {
-      const ok = await sendTelegram(env, chatId, messageFor(alert, now))
-      if (ok) sent.push(alert.id)
+  if (notifications) {
+    const due = await dueAlerts(env, now, ALERT_LOOKAHEAD_MINUTES)
+    const sent: string[] = []
+    for (const alert of due) {
+      const chatId = alert.watchId ? chatByWatch.get(alert.watchId) ?? null : env.TELEGRAM_CHAT_ID ?? null
+      if (chatId) {
+        const ok = await sendTelegram(env, chatId, messageFor(alert, now))
+        if (ok) sent.push(alert.id)
+      }
+      // No delivery channel linked: leave sent_at NULL so the alert is still
+      // delivered if a chat is linked before the event. Past events are excluded
+      // by the due-window query, so this cannot spin forever.
     }
-    // No delivery channel linked: leave sent_at NULL so the alert is still
-    // delivered if a chat is linked before the event. Past events are excluded
-    // by the due-window query, so this cannot spin forever.
+    if (sent.length > 0) await markSent(env, sent, now.toISOString())
   }
-  if (sent.length > 0) await markSent(env, sent, now.toISOString())
 
   // Keep the SOCRATES cache warm for a rotating set of high-interest objects.
   const stars = env.SOCRATES_STARS.split(',')
