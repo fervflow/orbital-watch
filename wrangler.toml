@@ -22,7 +22,7 @@ TELEGRAM_BOT_USERNAME = "OrbitalWatchDemoBot"
 # Comma-separated NORAD ids kept warm in the SOCRATES cache by cron.
 SOCRATES_STARS = "25544,48274,20580,33591,43013,40697"
 # Set to "false" to pause all automatic Telegram alerts (cron only).
-TELEGRAM_NOTIFICATIONS_ENABLED = "true"
+TELEGRAM_NOTIFICATIONS_ENABLED = "false"
 
 [[kv_namespaces]]
 binding = "ORBIT"
