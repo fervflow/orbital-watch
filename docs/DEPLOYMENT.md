@@ -42,6 +42,7 @@ separately. If you add another list-shaped write path, batch it too.
 | `ADMIN_TOKEN` | Worker secret | Cloudflare | yes, for manual refresh | protects `POST /api/admin/refresh` |
 | `TELEGRAM_BOT_TOKEN` | Worker secret | Cloudflare | for Telegram | Bot API token from BotFather |
 | `TELEGRAM_CHAT_ID` | Worker secret | Cloudflare | optional | global fallback chat |
+| `TELEGRAM_NOTIFICATIONS_ENABLED` | plain var | `wrangler.toml` | no | `"false"` pauses automatic Telegram sends |
 | `TELEGRAM_BOT_USERNAME` | plain var | `wrangler.toml` | recommended | shown in Settings as the bot link |
 | `SOCRATES_STARS` | plain var | `wrangler.toml` | no | NORAD ids whose SOCRATES report the cron warms |
 | `APP_NAME` | plain var | `wrangler.toml` | no | display name |
@@ -348,10 +349,30 @@ cp .dev.vars.example .dev.vars
 TELEGRAM_BOT_TOKEN=<your bot token>
 TELEGRAM_CHAT_ID=
 ADMIN_TOKEN=local-dev-admin
+TELEGRAM_NOTIFICATIONS_ENABLED=true
 ```
 
 `.dev.vars` is gitignored. The local Worker and the deployed Worker can use the same bot; the
 detect endpoint uses `getUpdates`, not a webhook.
+
+### 11.10 Stopping alerts
+
+There are two independent controls:
+
+- **This browser:** Settings → Telegram → **Pausar alertas**. It deletes this browser's pending
+  alerts and stops scheduling new ones. The risk panel and the in-app feed keep working. Turn
+  **Programar alertas en el servidor** back on (or unpause) to resume.
+- **The whole deployment:** set `TELEGRAM_NOTIFICATIONS_ENABLED = "false"` in `wrangler.toml` and
+  run `pnpm deploy`. The cron stops automatic Telegram sends for every watch; the in-app feed
+  still records alerts. Set it back to `"true"` and redeploy to resume.
+
+The deploy switch only affects automatic cron delivery. **Send test** and **Detect chat** still
+work so the bot can be verified. There is deliberately no Telegram `/stop` command: the Worker
+has no webhook or update poller, and a command would require one more moving part with its own
+offset state. The deploy switch plus the Settings pause are deterministic and auditable.
+
+`/api/health` reports both `telegramConfigured` and `telegramNotificationsEnabled`, so you can
+confirm the deploy switch without opening the app.
 
 ---
 

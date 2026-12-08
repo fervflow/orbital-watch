@@ -113,13 +113,15 @@ Bulk alert writes from `/api/watch` use `replaceWatchPassAlerts`: it deletes the
 | `ow:chat` | Telegram chat id |
 | `ow:watch-id` | random per-browser watch id |
 | `ow:auto-schedule` | boolean |
+| `ow:alerts-paused` | boolean; deletes the watch and pending alerts when set |
+| `ow:night-texture` | boolean; day map vs night lights |
 
 ## 5. API
 
 | Method | Route | Input | Output | Cache | Auth |
 |---|---|---|---|---|---|
 | GET | `/api/health` | — | version, D1, catalog age | no-store | — |
-| GET | `/api/config` | — | app name, Telegram status, sources, limits | 300 s | — |
+| GET | `/api/config` | — | app name, Telegram status/pause flag, sources, limits | 300 s | — |
 | GET | `/api/catalog` | — | `{catalog, servedAt, stale}` | 300 s + edge | — |
 | GET | `/api/spaceweather` | — | `{weather}` | 120 s + edge | — |
 | GET | `/api/conjunctions` | `catnr` 1–400000 | `{report}` | 600 s + edge + KV | — |
@@ -183,7 +185,7 @@ Measured: **~3.3 µs per propagation** (Node, dev machine); 481 objects ≈ 1.6 
 3. **Selection:** orbit ±50 min, ground track, footprint (main thread).
 4. **Planning:** 12 h / 90 s scan in Worker B, progress messages.
 5. **Schedule:** top 60 future passes → `POST /api/watch` → D1 dedupe (single batched replacement).
-6. **Delivery:** cron every 15 min; due window −2…+15 min; Telegram; `sent_at`.
+6. **Delivery:** cron every 15 min; due window −2…+15 min; Telegram; `sent_at`. If `TELEGRAM_NOTIFICATIONS_ENABLED=false`, the cron inserts the alert in the feed but skips automatic sends.
 7. **Risk:** SOCRATES (KV/edge) + SWPC (KV/edge).
 8. **Time travel:** offset applied to tick, paths, planner.
 

@@ -52,6 +52,8 @@ Browser (free)                          Worker (free tier)                 Upstr
 - **3D orbital view** — real positions, orbit path, ground track, visible footprint, antimeridian-safe geofence, hover tooltips, click-to-select.
 - **Pass planner** — pick a zone on the globe or type coordinates; get every pass in the next 12 hours with rise/peak/set, max elevation, azimuth and duration. One-click presets cover Potosí (default), Sucre, Oruro, Cochabamba, La Paz and Santa Cruz. Click a pass to jump the simulation clock to it.
 - **UTC and local time** — the mission clock shows UTC plus the browser-local time and its UTC offset, so pass times are easy to relate to local life.
+- **Day and night textures** — switch between the NASA day map and the night-lights view from the globe or Settings.
+- **Pausable alerts** — stop the browser schedule from Settings, or pause all automatic Telegram sends with `TELEGRAM_NOTIFICATIONS_ENABLED=false` at deploy time.
 - **Risk panel** — NOAA Kp gauge and 7-day series, R/S/G scales, SWPC alerts, and **real SOCRATES close-approach screening** (< 5 km / 7 days) for the selected object.
 ![Risk panel](docs/screenshot-risk.png)
 

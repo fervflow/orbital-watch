@@ -138,6 +138,8 @@ Son dos conceptos distintos y se muestran por separado:
 - Ventana de entrega: eventos con `at ∈ [ahora − 2 min, ahora + 15 min]` y `sent_at IS NULL`.
 - Un fallo de Telegram deja `sent_at` nulo (reintento en la siguiente pasada dentro de la ventana).
 - Sin chat vinculado, la alerta **no** se marca como enviada; si el operador vincula Telegram antes del evento, se entrega.
+- `TELEGRAM_NOTIFICATIONS_ENABLED=false` detiene el envío automático del cron para todo el despliegue; el feed local sigue registrando alertas y los envíos manuales de prueba siguen disponibles.
+- «Pausar alertas» en Ajustes elimina el `watch` y sus alertas pendientes de ese navegador y detiene la programación; al reactivar la programación se vuelve a sincronizar.
 
 ### BR-10 · Telegram
 - Solo se puede escribir a chats que hayan iniciado el bot (`/start`).
@@ -180,7 +182,7 @@ Son dos conceptos distintos y se muestran por separado:
 
 ### BR-16 · Privacidad
 - Sin cuentas ni cookies de seguimiento.
-- Solo se almacena: zona, idioma, chat de Telegram y programación de alertas.
+- Solo se almacena: zona, idioma, chat de Telegram, preferencias de globo (textura y pausa) y programación de alertas.
 - «Restablecer datos locales» borra todas las claves `ow:*` y elimina el `watch` del servidor junto con sus alertas pendientes.
 
 ### BR-17 · Descargo de responsabilidad
@@ -191,7 +193,7 @@ La aplicación es educativa. Las órbitas dependen de la edad de los elementos; 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
 | FR-01 | Ver catálogo con búsqueda y filtros | Buscar «ISS» devuelve ISS (ZARYA) y resalta la fila |
-| FR-02 | Globo 3D en vivo | Los puntos se mueven; el HUD muestra hora UTC, hora local con desfase y FPS |
+| FR-02 | Globo 3D en vivo | Los puntos se mueven; el HUD muestra hora UTC, hora local con desfase y FPS; la textura diurna/nocturna se cambia desde el globo o Ajustes |
 | FR-03 | Selección de objeto | Clic en el globo o en la lista abre la telemetría |
 | FR-04 | Órbita y traza | Al seleccionar se dibujan órbita, traza terrestre y huella |
 | FR-05 | Telemetría | Altitud, velocidad, período, inclinación, excentricidad, edad TLE |
@@ -202,7 +204,7 @@ La aplicación es educativa. Las órbitas dependen de la edad de los elementos; 
 | FR-10 | Clima espacial | Kp, escalas R/S/G, serie de 7 días y avisos |
 | FR-11 | Conjunciones | Tabla SOCRATES del objeto seleccionado |
 | FR-12 | Alertas | Feed con programadas, enviadas y expiradas |
-| FR-13 | Telegram | Detectar chat, guardar ID, enviar prueba |
+| FR-13 | Telegram | Detectar chat, guardar ID, enviar prueba y pausar alertas |
 | FR-14 | Kessler | Iniciar, pausar, salir; banda y objetos afectados |
 | FR-15 | Bilingüe | Cambiar ES/EN sin recargar y sin claves sin traducir |
 | FR-16 | Móvil | Globo + panel inferior usables a 390 px de ancho |

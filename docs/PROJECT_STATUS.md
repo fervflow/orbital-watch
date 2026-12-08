@@ -45,6 +45,8 @@ Seed: `worker/seed.json`, generated 2026-12-07T00:29:36Z, 481 objects
 - [x] Alert scheduling in D1, 15-minute notifier, Telegram delivery, dedupe, in-app feed.
 - [x] Atomic replacement of a watch's pending pass schedule (`env.DB.batch`), so zone edits/presets do not leave stale alerts and the route stays under the free-tier query budget.
 - [x] Quick-location presets for Bolivian cities (Potosí by default) and a local clock beside the UTC mission clock.
+- [x] Day/night globe texture switch in the globe HUD and Settings.
+- [x] Pausable alerts: per-browser pause in Settings and deploy-wide `TELEGRAM_NOTIFICATIONS_ENABLED`.
 - [x] Settings: language, Telegram detect/test, auto-schedule, sources, reset (also deletes the server watch and its pending alerts).
 - [x] Kessler scenario (600 fragments, illustrative).
 - [x] ES/EN typed i18n, responsive down to 390 px, CSP/security headers.
@@ -161,7 +163,8 @@ Post-deploy verification:
 BASE=https://orbital-watch.<your-subdomain>.workers.dev
 
 curl "$BASE/api/health"
-# expect: ok:true, dbOk:true, catalogObjects:~481, telegramConfigured:true
+# expect: ok:true, dbOk:true, catalogObjects:~481, telegramConfigured:true,
+#         telegramNotificationsEnabled:true
 
 curl -X POST "$BASE/api/admin/refresh" -H "x-admin-token: <ADMIN_TOKEN>"
 # expect: catalog.ok:true, weather:true
